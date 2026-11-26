@@ -34,7 +34,20 @@ if (start === -1 || end === -1) {
 const withoutRestore =
   html.slice(0, start) + html.slice(end + RESTORE_END.length);
 
-const fallback = withoutRestore.replace(
+/* The error page must not load the app bundle. GitHub serves this file for
+   unmatched paths, and a module script tag pointing at the bundle would be
+   fetched as the document's script, so the browser would try to run the HTML
+   as JavaScript and fail with "Unexpected token '<'". */
+const withoutBundle = withoutRestore.replace(
+  /<script type="module"[^>]*><\/script>\s*/g,
+  "",
+);
+
+if (withoutBundle === withoutRestore) {
+  throw new Error("Could not find the module script tag in dist/index.html");
+}
+
+const fallback = withoutBundle.replace(
   "</head>",
   `    <script>
       // Stash the requested route, then send the browser to the app root.
