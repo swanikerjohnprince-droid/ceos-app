@@ -1,0 +1,182 @@
+/* Responsive layout: a phone shell with a bottom bar, a desktop shell with a
+   persistent sidebar. Both shells are in the DOM; one is hidden per viewport. */
+
+/* Mobile first */
+
+.shell-mobile {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.shell-desktop {
+  display: none;
+}
+
+.desktop-only-pad {
+  display: none;
+}
+
+.topbar-title {
+  display: none;
+}
+
+.hide-xs {
+  display: none;
+}
+
+/* On a narrow phone the greeting needs the full width, so the primary
+   action keeps only its icon until there is room for the label. */
+@media (min-width: 420px) {
+  .hide-xs {
+    display: inline;
+  }
+}
+
+/* The page container is constrained on a phone so long lines stay readable */
+
+@media (min-width: 600px) {
+  .page {
+    padding-left: var(--space-300);
+    padding-right: var(--space-300);
+  }
+}
+
+/* Desktop: 1024px and above */
+
+@media (min-width: 1024px) {
+  .shell-mobile {
+    display: none;
+  }
+
+  .shell-desktop {
+    display: flex;
+  }
+
+  .bottom-nav {
+    display: none;
+  }
+
+  .page {
+    max-width: 1240px;
+    padding: var(--space-400) var(--space-400)
+      calc(var(--space-600) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .page-wide {
+    max-width: none;
+  }
+
+  .desktop-only-pad {
+    display: block;
+    height: var(--space-200);
+  }
+
+  /* The sidebar already carries the brand, so the top bar drops its lockup
+     and leads with the page title instead. */
+  .topbar .brand-lockup {
+    display: none;
+  }
+
+  .topbar-inner {
+    justify-content: flex-end;
+    gap: var(--space-200);
+  }
+
+  .topbar-title {
+    margin-right: auto;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  /* The dashboard becomes a grid: a four across KPI row, then two columns
+     for the wider panels. */
+  .kpi-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-200);
+  }
+
+  .kpi {
+    padding: var(--space-200);
+  }
+
+  .hide-xs {
+    display: inline;
+  }
+
+  .section {
+    margin-top: var(--space-400);
+  }
+
+  /* Wider gutters for a roomier reading measure on a large screen */
+  .detail-grid {
+    gap: var(--space-200) var(--space-400);
+  }
+}
+
+@media (min-width: 1240px) {
+  .page {
+    padding-left: var(--space-500);
+    padding-right: var(--space-500);
+  }
+}
+
+/* The CEO dashboard on a desktop puts the trend chart beside the alert list.
+   This is scoped to the dashboard page so other screens stay single column. */
+
+@media (min-width: 1024px) {
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-400);
+    align-items: start;
+  }
+
+  .dashboard-grid > * {
+    margin-top: 0;
+  }
+
+  .dashboard-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-400);
+  }
+}
+
+/* Data tables only appear on a desktop, where a list of cards would waste
+   horizontal space. */
+
+.table-wrap {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .table-wrap {
+    display: block;
+  }
+
+  .mobile-stack {
+    display: none;
+  }
+}
+
+/* Print: the workforce brief should print cleanly */
+
+@media print {
+  .topbar,
+  .bottom-nav,
+  .sidebar,
+  .toast-region {
+    display: none !important;
+  }
+
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+
+  body {
+    background: var(--white);
+  }
+}
