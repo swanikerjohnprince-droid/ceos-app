@@ -17,6 +17,25 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%233986FF'/%3E%3Cpath d='M16 7a9 9 0 1 0 9 9h-9V7Z' fill='%23fff'/%3E%3C/svg%3E"
     />
+    <script>
+      // Restore a deep link that GitHub Pages served as 404.html. The path is
+      // put back before React boots so the router reads the original route.
+      (function () {
+        try {
+          var redirect = sessionStorage.getItem("ceos-app:redirect");
+          if (!redirect) return;
+          sessionStorage.removeItem("ceos-app:redirect");
+          var base = "%BASE_URL%";
+          var basePath = base.endsWith("/") ? base.slice(0, -1) : base;
+          var url = new URL(redirect, window.location.origin);
+          if (url.pathname.indexOf(basePath) !== 0) return;
+          var path = url.pathname.slice(basePath.length) || "/";
+          window.history.replaceState(null, "", path + url.search + url.hash);
+        } catch (error) {
+          // A blocked storage API must never stop the app from loading.
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

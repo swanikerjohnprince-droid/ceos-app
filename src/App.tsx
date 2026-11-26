@@ -110,7 +110,7 @@ export default function App() {
   return (
     <SessionProvider>
       <WorkspaceProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/mfa" element={<Mfa />} />
