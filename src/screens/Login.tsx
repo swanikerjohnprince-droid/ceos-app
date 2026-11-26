@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   ChartPieSlice,
   Eye,
@@ -26,11 +26,16 @@ function BrandLockup() {
 export function Login() {
   const { signIn, requestMfa } = useSession();
   const navigate = useNavigate();
+  const location = useLocation();
   const [workspace, setWorkspace] = useState("Meridian Media Group");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [reveal, setReveal] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  /* Where the user was heading before the app sent them here. It is carried
+     through the sign in step to the verification screen. */
+  const from = (location.state as { from?: string } | null)?.from;
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -41,7 +46,7 @@ export function Login() {
       return;
     }
     requestMfa(email);
-    navigate("/mfa");
+    navigate("/mfa", { state: { from } });
   };
 
   const fillDemoAccount = (address: string) => {
@@ -188,9 +193,15 @@ export function Login() {
 export function Mfa() {
   const { verifyMfa, mfaEmail, requestMfa } = useSession();
   const navigate = useNavigate();
+  const location = useLocation();
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+
+  /* The page the user was trying to reach before signing in. It arrives from
+     the sign in screen, which carries it over from the route that sent them
+     to the login screen in the first place. */
+  const from = (location.state as { from?: string } | null)?.from;
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -199,7 +210,12 @@ export function Mfa() {
       setError(result.error ?? "We could not verify that code.");
       return;
     }
-    navigate("/");
+    /* Only a path inside the app is a valid destination, so a tampered state
+       value cannot send the user off site. */
+    const destination = from && from.startsWith("/") && !from.startsWith("//")
+      ? from
+      : "/";
+    navigate(destination, { replace: true });
   };
 
   return (

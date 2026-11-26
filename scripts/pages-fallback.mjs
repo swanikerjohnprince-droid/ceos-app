@@ -44,18 +44,45 @@ function removeScript(source, marker) {
 let fallback = removeScript(html, "Restore a deep link that GitHub Pages served as 404.html.");
 fallback = removeScript(fallback, 'crossorigin src="/');
 
-/* The error page only needs to stash the URL and go to the app root. */
+/* The error page only needs to hand the requested route to the app root.
+   The route travels in the query string: it survives every browser and every
+   redirect, whereas a storage write can be lost when the page navigates away
+   in the same task. The navigation is deferred until the document has
+   finished parsing, because a redirect issued from the head can be dropped
+   by Safari while it is still loading the document. */
 fallback = fallback.replace(
   "</head>",
   `    <script>
-      // Stash the requested route, then send the browser to the app root.
+      // Hand the requested route to the app root, then go there.
       (function () {
+        var base = ${JSON.stringify(base)};
+        var basePath = base.endsWith("/") ? base.slice(0, -1) : base;
+        var route = window.location.pathname;
+
+        // Keep only the part below the repository path.
+        if (route.indexOf(basePath) === 0) {
+          route = route.slice(basePath.length) || "/";
+        } else {
+          route = "/";
+        }
+        route += window.location.search + window.location.hash;
+
+        // The stored copy is a fallback for browsers that drop the query.
         try {
           sessionStorage.setItem("ceos-app:redirect", window.location.href);
         } catch (error) {
           // A blocked storage API must never stop the app from loading.
         }
-        window.location.replace(${JSON.stringify(base)});
+
+        var target = base + "?_route=" + encodeURIComponent(route);
+        function go() {
+          window.location.replace(target);
+        }
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", go);
+        } else {
+          go();
+        }
       })();
     </script>
   </head>`,

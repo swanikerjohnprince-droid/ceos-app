@@ -49,7 +49,15 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   const location = useLocation();
 
   if (!signedIn) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    /* Remember where the user was heading, so signing in can take them back
+       there rather than dropping them on the dashboard. */
+    return (
+      <Navigate
+        to="/login"
+        state={{ from: location.pathname + location.search }}
+        replace
+      />
+    );
   }
   return <>{children}</>;
 }
