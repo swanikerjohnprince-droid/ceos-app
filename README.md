@@ -4,14 +4,17 @@ Workforce intelligence for Meridian Media Group — a mobile-first web app for t
 Chief Executive Officer and the Head of People Operations, with a companion desktop
 dashboard.
 
+**Live:** https://swanikerjohnprince-droid.github.io/ceos-app/
+
 Built from the Adobe XD prototype guide in
 `Downloads/Telegram Desktop/CEOs_App_Adobe_XD_Prototype_Guide.pdf`. The guide's 15
 sections are all implemented.
 
 > **Status: prototype.** Every record in this app is fictional. Sign-in is simulated
 > in the browser, and all state is held in memory — reloading the page returns you to
-> the sign-in screen. See [PRODUCTION_ROADMAP.md](PRODUCTION_ROADMAP.md) for the plan
-> to turn it into a system that holds real employee records.
+> the sign-in screen. The public deployment contains nothing but invented data.
+> See [PRODUCTION_ROADMAP.md](PRODUCTION_ROADMAP.md) for the plan to turn it into a
+> system that holds real employee records.
 
 ## Running it
 
@@ -24,6 +27,32 @@ npm run lint       # oxlint
 ```
 
 Node 20 or newer.
+
+## Deploying
+
+Pushes to `main` are deployed to GitHub Pages by
+`.github/workflows/deploy.yml`, which typechecks, lints, builds and publishes on
+every push.
+
+The build needs to know the path the app is served from. It reads the repository
+name from `PAGES_REPO`:
+
+```bash
+PAGES_REPO=ceos-app npm run build
+```
+
+The variable holds a **name, not a path**. Git Bash rewrites anything resembling an
+absolute POSIX path in an argument or environment value, so `BASE_PATH=/ceos-app/`
+arrives as `C:/Program Files/Git/ceos-app` and produces broken asset URLs.
+
+### Deep links on GitHub Pages
+
+GitHub serves `404.html` for any path it does not recognise, so a link to
+`/ceos-app/leave` would otherwise show an error page. `scripts/pages-fallback.mjs`
+generates a `404.html` that stashes the requested URL and sends the browser to the
+app root, where `index.html` puts the path back with `history.replaceState` before
+React boots. The generated error page deliberately omits the app bundle — a module
+script tag there would make the browser try to run the HTML as JavaScript.
 
 ## Signing in
 
