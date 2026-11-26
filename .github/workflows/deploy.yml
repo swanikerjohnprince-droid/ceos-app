@@ -26,7 +26,9 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        # npm ci refuses to run because the lock file was generated on Windows
+        # and omits optional packages that the Linux runner resolves.
+        run: npm install --no-audit --no-fund
 
       - name: Typecheck
         run: npx tsc -b --force
