@@ -30,7 +30,9 @@
           var url = new URL(redirect, window.location.origin);
           if (url.pathname.indexOf(basePath) !== 0) return;
           var path = url.pathname.slice(basePath.length) || "/";
-          window.history.replaceState(null, "", path + url.search + url.hash);
+          // The base path has to stay in the URL, otherwise the app is served
+          // from the site root rather than the repository sub-path.
+          window.history.replaceState(null, "", basePath + path + url.search + url.hash);
         } catch (error) {
           // A blocked storage API must never stop the app from loading.
         }
