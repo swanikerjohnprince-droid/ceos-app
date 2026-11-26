@@ -83,6 +83,21 @@ fallback = fallback.replace(
         } else {
           go();
         }
+
+        // If the navigation is dropped, which can happen while the document is
+        // still loading, the page would sit here as a blank screen. Show a way
+        // forward instead.
+        window.setTimeout(function () {
+          if (document.getElementById("ceos-fallback")) return;
+          var note = document.createElement("div");
+          note.id = "ceos-fallback";
+          note.setAttribute("role", "status");
+          note.style.cssText = "max-width:32rem;margin:18vh auto;padding:1.5rem;font:16px/1.5 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;color:#0B1730";
+          note.innerHTML = '<p style="margin:0 0 1rem;font-weight:700">Taking you to the app</p>' +
+            '<p style="margin:0 0 1rem;color:#61748F">If this does not continue, open the app directly.</p>' +
+            '<a href="' + base + '" style="display:inline-block;padding:.7rem 1.1rem;border-radius:10px;background:#3986FF;color:#fff;font-weight:600;text-decoration:none">Open The CEO\\'s App</a>';
+          document.body.appendChild(note);
+        }, 2500);
       })();
     </script>
   </head>`,
